@@ -382,6 +382,12 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
   .bn .rbadge{top:0;right:calc(50% - 26px)}
   .b-wait{background:#fef3c7;color:#b45309}
   .rcard{border-left:4px solid #fbbf24}.rcard.ok{border-left-color:#34d399}.rcard.no{border-left-color:#fb7185}
+  /* คอม/แท็บเล็ต: การ์ดคำขอเรียงแบบกระเบื้อง */
+  @media(min-width:768px){
+    #reqBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+    #reqBody>*{margin:0!important}
+    #reqBody>.req-load,#reqBody>.card.text-center{grid-column:1/-1}
+  }
   /* ===== สถานะกำลังโหลด (แผงคำขอ) ===== */
   @keyframes skelMove{100%{transform:translateX(100%)}}
   .skel{position:relative;overflow:hidden;background:#eceaf8;border-radius:10px}
@@ -747,7 +753,7 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
   .rnav button{position:relative;flex:1;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;font-size:1.25rem;color:#94a3b8;line-height:1.1}.rnav button span{font-size:.7rem;font-weight:700}.rnav button.on{color:#fff;background:linear-gradient(#4f46e544,transparent)}
   .rdot{position:absolute;top:6px;left:calc(50% + 12px);width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px #0b1020}
   .roff{position:absolute;inset:0;z-index:5;background:rgba(2,6,23,.72);align-items:center;justify-content:center;padding:18px}
-  .rcard{width:min(380px,100%);background:linear-gradient(#312e81,#1e1b4b);border-radius:22px;padding:18px;text-align:center;display:grid;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .roff .rcard{width:min(380px,100%);background:linear-gradient(#312e81,#1e1b4b);border-radius:22px;padding:18px;text-align:center;display:grid;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
   @media(min-width:900px){
     .rmain{padding:0 24px 24px}.rwrap{display:grid;grid-template-columns:minmax(380px,44%) 1fr;gap:20px;align-items:start}
     .rcol-l{position:sticky;top:0}.rstick{position:static;background:none}.rsc{--h:clamp(260px,46vh,460px)}.rsec:first-child{margin-top:0}
