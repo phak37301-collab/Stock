@@ -384,7 +384,7 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
   .rcard{border-left:4px solid #fbbf24}.rcard.ok{border-left-color:#34d399}.rcard.no{border-left-color:#fb7185}
   /* คอม/แท็บเล็ต: การ์ดคำขอเรียงแบบกระเบื้อง */
   @media(min-width:768px){
-    #reqBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+    #reqBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-rows:4px;column-gap:14px;row-gap:0;align-items:start}
     #reqBody>*{margin:0!important}
     #reqBody>.req-load,#reqBody>.card.text-center{grid-column:1/-1}
   }
@@ -4878,6 +4878,21 @@ function toggleFab(force) {
   if (rb) { const tb = document.createElement('button'); tb.type = 'button'; tb.id = 'themeBtn'; tb.className = 'icon-btn'; tb.title = 'ปรับสีหน้าเว็บ'; tb.setAttribute('aria-label', 'ปรับสีหน้าเว็บ'); tb.innerHTML = '<i class="fa-solid fa-palette"></i>'; tb.onclick = themeDlg; rb.parentNode.insertBefore(tb, rb); }
   if (getHue() !== BASE) applyTheme(getHue());
   paintBar();
+})();
+</script>
+
+<script>
+/* การ์ดคำขอแบบกระเบื้อง: ให้แต่ละใบกินจำนวนแถวตามความสูงจริง ใบถัดไปจะเลื่อนขึ้นมาอุดช่องว่าง */
+(function () {
+  const box = document.getElementById('reqBody');
+  if (!box || !window.ResizeObserver) return;
+  const ro = new ResizeObserver(list => list.forEach(e => {
+    const el = e.target, h = el.offsetHeight;
+    if (h) el.style.gridRowEnd = 'span ' + Math.ceil((h + 14) / 4);   // 14 = ระยะห่างระหว่างการ์ด, 4 = grid-auto-rows
+  }));
+  const watch = () => { ro.disconnect(); Array.from(box.children).forEach(el => ro.observe(el)); };
+  new MutationObserver(watch).observe(box, { childList: true });
+  watch();
 })();
 </script>
 
