@@ -388,6 +388,22 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
     #reqBody>*{margin:0!important}
     #reqBody>.req-load,#reqBody>.card.text-center{grid-column:1/-1}
   }
+  /* ประวัติคำขอแบบแถว */
+  #reqBody.hist{display:block;max-width:1100px}
+  #reqBody.hist>*{margin:0 0 6px!important}
+  #reqBody.hist>.rh-day{margin:18px 0 6px!important;font-size:.82rem;font-weight:700;color:#4338ca}
+  .rh{background:#fff;border:1px solid #e8ebf2;border-radius:12px}
+  .rh summary{display:flex;align-items:center;gap:12px;padding:.65rem .9rem;cursor:pointer;font-size:.86rem}
+  .rh summary>i{color:#94a3b8;font-size:.7rem;transition:transform .15s}
+  .rh[open] summary>i{transform:rotate(90deg)}
+  .rh-t{flex:none;width:2.8rem;color:#94a3b8;font-size:.76rem}
+  .rh-p{flex:none;width:9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rh-i{flex:1;min-width:0;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rh-d{border-top:1px solid #f1f5f9;padding:.5rem .9rem .7rem;font-size:.84rem}
+  .rh-l{display:flex;justify-content:space-between;gap:12px;padding:.2rem 0}
+  .rh-l s{color:#e11d48}
+  .rh-m{margin-top:.4rem;font-size:.72rem;color:#94a3b8;line-height:1.6}
+  @media(max-width:639px){.rh summary{flex-wrap:wrap;gap:4px 8px}.rh-p{width:auto;flex:1}.rh-i{order:5;flex-basis:100%}}
   /* ===== สถานะกำลังโหลด (แผงคำขอ) ===== */
   @keyframes skelMove{100%{transform:translateX(100%)}}
   .skel{position:relative;overflow:hidden;background:#eceaf8;border-radius:10px}
@@ -971,6 +987,7 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
         <div class="flex items-center gap-2 flex-wrap"><div id="reqChips" class="flex gap-2 flex-wrap"></div><button type="button" class="req-refresh" onclick="loadRequests()" title="รีเฟรชคำขอ" aria-label="รีเฟรชคำขอ"><i id="reqRefreshIcon" class="fa-solid fa-arrows-rotate"></i></button></div>
       </div>
       <div id="reqOther" class="mt-3 flex gap-2 flex-wrap"></div>
+      <input id="reqSearch" type="search" class="inp hidden mt-3" placeholder="ค้นหาชื่อคน ชื่อของ หรือเลขคำขอ..." autocomplete="off" oninput="renderRequests()">
     </div>
     <div id="reqBody" class="space-y-3"></div>
   </section>
@@ -2745,7 +2762,7 @@ function renderRequests() {
   paintReqChips(); reqBusy = false; $('reqBody').removeAttribute('aria-busy'); $('reqChips').classList.remove('is-busy');
   $('reqOther').innerHTML = reqCounts.filter(x => x.key !== book && x.count > 0)
     .map(x => `<button class="chip on-low" onclick="$('bookSel').value='${esc(x.key)}';switchBook('${esc(x.key)}')">ชีท “${esc(x.name)}” มีคำขอรออนุมัติ ${x.count} รายการ — กดเพื่อสลับ</button>`).join('');
-  $('reqBody').innerHTML = reqData.length ? reqData.map(r => {
+  const card = r => {
     const pend = r.status === 'รออนุมัติ';
     return `<div class="card rcard ${r.status === 'อนุมัติ' ? 'ok' : r.status === 'ไม่อนุมัติ' ? 'no' : ''} p-4">
       <div class="flex items-center justify-between gap-2">
@@ -2758,7 +2775,33 @@ function renderRequests() {
       ${pend ? `<div class="mt-3 flex gap-2"><button onclick="decideReq('${esc(r.id)}','approve')" class="flex-1 py-2 rounded-xl text-white text-sm font-semibold bg-emerald-500 hover:bg-emerald-600"><i class="fa-solid fa-check mr-1"></i>อนุมัติ</button>
         <button onclick="decideReq('${esc(r.id)}','reject')" class="flex-1 py-2 rounded-xl text-sm font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100"><i class="fa-solid fa-xmark mr-1"></i>ไม่อนุมัติ</button></div>`
         : `<div class="mt-2 text-xs text-slate-400">พิจารณาเมื่อ ${esc(r.decidedAt || '-')}${r.reason ? ' · ' + esc(r.reason) : ''}</div>`}
-    </div>`; }).join('') : '<div class="card p-8 text-center text-sm text-slate-400">ไม่มีรายการ</div>';
+    </div>`; };
+  const hist = reqFilter !== 'รออนุมัติ', find = $('reqSearch');
+  $('reqBody').classList.toggle('hist', hist); find.classList.toggle('hidden', !hist);
+  const q = hist ? find.value.trim().toLowerCase() : '';
+  const list = q ? reqData.filter(r => [r.person, r.id, r.note].concat(r.items.map(i => i.name)).join(' ').toLowerCase().includes(q)) : reqData;
+  const none = '<div class="card p-8 text-center text-sm text-slate-400">' + (q ? 'ไม่พบรายการที่ค้นหา' : 'ไม่มีรายการ') + '</div>';
+  $('reqBody').innerHTML = !list.length ? none : hist ? reqHistory(list, card) : list.map(card).join('');
+}
+/* ===== ประวัติคำขอ: แถวสั้น จัดกลุ่มตามวันที่ กดเพื่อกางรายละเอียด ===== */
+var reqOpen = new Set();   // แถวที่กางอยู่ (ไม่ให้หุบตอนรีเฟรชอัตโนมัติ)
+function reqToggle(el) { el.open ? reqOpen.add(el.dataset.id) : reqOpen.delete(el.dataset.id); }
+function reqHistory(list, card) {
+  const pend = list.filter(r => r.status === 'รออนุมัติ'), today = thDate(ymd(new Date()));
+  let day = '', html = pend.map(card).join('');
+  list.filter(r => r.status !== 'รออนุมัติ').forEach(r => {
+    const [d, t] = String(r.reqAt || '').split(' '), ret = r.kind === 'คืน', no = r.status === 'ไม่อนุมัติ';
+    if (d !== day) { day = d; html += `<div class="rh-day">${d === today ? 'วันนี้ · ' : ''}${esc(d)}</div>`; }
+    const cut = it => r.status === 'อนุมัติ' && Number(it.qty) === 0;
+    const names = r.items.slice(0, 2).map(i => esc(i.name)).join(', ') + (r.items.length > 2 ? ` <b>+${r.items.length - 2} รายการ</b>` : '');
+    const nCut = r.items.filter(cut).length;
+    const tag = no ? '<span class="badge b-low">ไม่อนุมัติ</span>' : nCut ? `<span class="badge b-low">ไม่อนุมัติ ${nCut}</span>` : '';
+    html += `<details class="rh" data-id="${esc(r.id)}" ontoggle="reqToggle(this)" ${reqOpen.has(r.id) ? 'open' : ''}>
+      <summary><span class="rh-t">${esc(t || '')}</span><span class="rh-p">${esc(r.person)}</span><span class="rh-i">${ret ? '<b class="text-teal-600">คืน</b> · ' : ''}${names}</span>${tag}<i class="fa-solid fa-chevron-right"></i></summary>
+      <div class="rh-d">${r.items.map(it => `<div class="rh-l"><span>${esc(it.name)}</span>${no || cut(it) ? `<s>${num(it.qty || 0)} ${esc(it.unit)}</s>` : `<span><b>${num(it.qty)}</b> ${esc(it.unit)}</span>`}</div>`).join('')}
+        <div class="rh-m">${ret ? 'วันที่คืน' : 'วันที่เบิก'} ${thDate(r.txDate)}${r.note ? ' · หมายเหตุ: ' + esc(r.note) : ''}<br>พิจารณาเมื่อ ${esc(r.decidedAt || '-')}${r.reason ? ' · ' + esc(r.reason) : ''}<br>${esc(r.id)}</div></div></details>`;
+  });
+  return html;
 }
 async function decideReq(id, decision, force) {
   const r0 = reqData.find(x => x.id === id); if (!r0) return;
