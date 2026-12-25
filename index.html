@@ -4146,9 +4146,9 @@ function openJob() {
   if (!book) return;
   if (book !== JOB_BOOK) {
     return Swal.fire({ icon: 'info', title: 'ระบบปิดการใช้งาน', text: '',
-      showCancelButton: True, confirmButtonText: 'สลับไปคลังวัสดุเข้าเล่ม', cancelButtonText: 'ปิด' })
-      .then(x => { if (x.isConfirmed && Array.from($('bookSel').options).some(o => o.value === JOB_BOOK)) { $('bookSel').value = JOB_BOOK; switchBook(JOB_BOOK); } }); 
-}
+      showCancelButton: true, confirmButtonText: 'สลับไปคลังวัสดุเข้าเล่ม', cancelButtonText: 'ปิด' })
+      .then(x => { if (x.isConfirmed && Array.from($('bookSel').options).some(o => o.value === JOB_BOOK)) { $('bookSel').value = JOB_BOOK; switchBook(JOB_BOOK); } });
+  }
   }
   ['panel-in', 'panel-out', 'panel-adj', 'panel-mat', 'panel-jobcfg', 'panel-ret', 'panel-myhist'].forEach(id => $(id) && $(id).classList.add('hidden'));
   $('panel-job').classList.remove('hidden'); $('job_bk').innerText = bookName();
