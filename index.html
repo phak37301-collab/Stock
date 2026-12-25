@@ -388,22 +388,44 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
     #reqBody>*{margin:0!important}
     #reqBody>.req-load,#reqBody>.card.text-center{grid-column:1/-1}
   }
-  /* ประวัติคำขอแบบแถว */
-  #reqBody.hist{display:block;max-width:1100px}
-  #reqBody.hist>*{margin:0 0 6px!important}
-  #reqBody.hist>.rh-day{margin:18px 0 6px!important;font-size:.82rem;font-weight:700;color:#4338ca}
-  .rh{background:#fff;border:1px solid #e8ebf2;border-radius:12px}
-  .rh summary{display:flex;align-items:center;gap:12px;padding:.65rem .9rem;cursor:pointer;font-size:.86rem}
-  .rh summary>i{color:#94a3b8;font-size:.7rem;transition:transform .15s}
-  .rh[open] summary>i{transform:rotate(90deg)}
-  .rh-t{flex:none;width:2.8rem;color:#94a3b8;font-size:.76rem}
-  .rh-p{flex:none;width:9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rh-i{flex:1;min-width:0;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rh-d{border-top:1px solid #f1f5f9;padding:.5rem .9rem .7rem;font-size:.84rem}
-  .rh-l{display:flex;justify-content:space-between;gap:12px;padding:.2rem 0}
-  .rh-l s{color:#e11d48}
-  .rh-m{margin-top:.4rem;font-size:.72rem;color:#94a3b8;line-height:1.6}
-  @media(max-width:639px){.rh summary{flex-wrap:wrap;gap:4px 8px}.rh-p{width:auto;flex:1}.rh-i{order:5;flex-basis:100%}}
+  /* ประวัติคำขอ: แผ่นรายการต่อวัน */
+  #reqBody.hist{display:block;max-width:1320px;margin-left:auto;margin-right:auto}
+  #reqBody.hist>*{margin:0 0 22px!important}
+  .rh-day{display:flex;align-items:baseline;gap:10px;margin:0 6px 8px;font-size:1.05rem;font-weight:700;color:#1e1b4b}
+  .rh-day small{font-size:.76rem;font-weight:400;color:#64748b}
+  .rh-sheet{background:#fff;border:1px solid #e4e2f5;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(49,46,129,.07)}
+  .rh+.rh{border-top:1px solid #efeefa}
+  .rh summary{display:grid;grid-template-columns:40px 170px minmax(0,1fr) auto 12px;align-items:center;gap:14px;padding:.8rem 1.1rem;cursor:pointer}
+  .rh summary:hover,.rh[open] summary{background:#f7f6fe}
+  .rh summary:focus-visible{outline:2px solid #6366f1;outline-offset:-3px}
+  .rh summary>i{color:#94a3b8;font-size:.72rem;transition:transform .15s}
+  .rh[open] summary>i{transform:rotate(180deg)}
+  .rh-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+  .rh-who{min-width:0;line-height:1.35}
+  .rh-who b{display:block;font-size:.92rem;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rh-who small{font-size:.74rem;color:#64748b}
+  .rh-who em{font-style:normal;font-weight:700;color:#0f766e}
+  .rh-i{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+  .rh-c{max-width:100%;background:#f3f2fb;border-radius:8px;padding:.22rem .6rem;font-size:.8rem;color:#334155}
+  .rh-c b{color:#4f46e5;margin-left:4px}
+  .rh-c.cut{background:#fff1f2;color:#be123c;text-decoration:line-through}
+  .rh-c.more{background:transparent;color:#64748b}
+  .rh-s{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;white-space:nowrap}
+  .rh-s::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+  .rh-s.ok{color:#047857}.rh-s.part{color:#b45309}.rh-s.no{color:#be123c}
+  .rh-d{padding:.4rem 1.1rem 1rem calc(1.1rem + 54px);background:#f7f6fe}
+  .rh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+  .rh-l{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e8e6f7;border-radius:10px;padding:.5rem .75rem;font-size:.84rem}
+  .rh-l b{color:#4f46e5;font-size:1rem}
+  .rh-l em{font-style:normal;font-size:.76rem;font-weight:600;color:#be123c}
+  .rh-m{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:.7rem;font-size:.74rem;color:#64748b}
+  .rh-n{margin-top:.5rem;font-size:.8rem;color:#475569}
+  @media(max-width:767px){
+    .rh summary{grid-template-columns:36px minmax(0,1fr) auto 12px;gap:8px 10px;padding:.75rem .8rem}
+    .rh-av{width:36px;height:36px}
+    .rh-i{grid-column:1/-1;grid-row:2}
+    .rh-d{padding:.4rem .8rem .9rem}
+  }
   /* ===== สถานะกำลังโหลด (แผงคำขอ) ===== */
   @keyframes skelMove{100%{transform:translateX(100%)}}
   .skel{position:relative;overflow:hidden;background:#eceaf8;border-radius:10px}
@@ -2787,21 +2809,30 @@ function renderRequests() {
 var reqOpen = new Set();   // แถวที่กางอยู่ (ไม่ให้หุบตอนรีเฟรชอัตโนมัติ)
 function reqToggle(el) { el.open ? reqOpen.add(el.dataset.id) : reqOpen.delete(el.dataset.id); }
 function reqHistory(list, card) {
-  const pend = list.filter(r => r.status === 'รออนุมัติ'), today = thDate(ymd(new Date()));
-  let day = '', html = pend.map(card).join('');
+  const today = thDate(ymd(new Date())), days = new Map();
   list.filter(r => r.status !== 'รออนุมัติ').forEach(r => {
-    const [d, t] = String(r.reqAt || '').split(' '), ret = r.kind === 'คืน', no = r.status === 'ไม่อนุมัติ';
-    if (d !== day) { day = d; html += `<div class="rh-day">${d === today ? 'วันนี้ · ' : ''}${esc(d)}</div>`; }
-    const cut = it => r.status === 'อนุมัติ' && Number(it.qty) === 0;
-    const names = r.items.slice(0, 2).map(i => esc(i.name)).join(', ') + (r.items.length > 2 ? ` <b>+${r.items.length - 2} รายการ</b>` : '');
-    const nCut = r.items.filter(cut).length;
-    const tag = no ? '<span class="badge b-low">ไม่อนุมัติ</span>' : nCut ? `<span class="badge b-low">ไม่อนุมัติ ${nCut}</span>` : '';
-    html += `<details class="rh" data-id="${esc(r.id)}" ontoggle="reqToggle(this)" ${reqOpen.has(r.id) ? 'open' : ''}>
-      <summary><span class="rh-t">${esc(t || '')}</span><span class="rh-p">${esc(r.person)}</span><span class="rh-i">${ret ? '<b class="text-teal-600">คืน</b> · ' : ''}${names}</span>${tag}<i class="fa-solid fa-chevron-right"></i></summary>
-      <div class="rh-d">${r.items.map(it => `<div class="rh-l"><span>${esc(it.name)}</span>${no || cut(it) ? `<s>${num(it.qty || 0)} ${esc(it.unit)}</s>` : `<span><b>${num(it.qty)}</b> ${esc(it.unit)}</span>`}</div>`).join('')}
-        <div class="rh-m">${ret ? 'วันที่คืน' : 'วันที่เบิก'} ${thDate(r.txDate)}${r.note ? ' · หมายเหตุ: ' + esc(r.note) : ''}<br>พิจารณาเมื่อ ${esc(r.decidedAt || '-')}${r.reason ? ' · ' + esc(r.reason) : ''}<br>${esc(r.id)}</div></div></details>`;
+    const d = String(r.reqAt || '').split(' ')[0];
+    if (!days.has(d)) days.set(d, []);
+    days.get(d).push(r);
   });
-  return html;
+  const row = r => {
+    const t = String(r.reqAt || '').split(' ')[1] || '', ret = r.kind === 'คืน', no = r.status === 'ไม่อนุมัติ';
+    const cut = it => r.status === 'อนุมัติ' && Number(it.qty) === 0;
+    const nCut = r.items.filter(cut).length;
+    const chips = r.items.slice(0, 4).map(i => `<span class="rh-c${cut(i) ? ' cut' : ''}">${esc(i.name)}${cut(i) ? '' : ` <b>${num(i.qty)}</b> ${esc(i.unit)}`}</span>`).join('')
+      + (r.items.length > 4 ? `<span class="rh-c more">อีก ${r.items.length - 4}</span>` : '');
+    const tag = no ? '<span class="rh-s no">ไม่อนุมัติ</span>' : nCut ? `<span class="rh-s part">ไม่อนุมัติ ${nCut} รายการ</span>` : '<span class="rh-s ok">อนุมัติ</span>';
+    const nm = String(r.person || '?'), ini = (nm.replace(/^A\d+-/i, '').match(/[ก-ฮA-Za-z0-9]/) || ['?'])[0].toUpperCase();
+    return `<details class="rh" data-id="${esc(r.id)}" ontoggle="reqToggle(this)" ${reqOpen.has(r.id) ? 'open' : ''}>
+      <summary><span class="rh-av" style="background:${avColor(nm)}">${esc(ini)}</span>
+        <span class="rh-who"><b>${esc(nm)}</b><small>${esc(t)} น. ${ret ? '<em>คืนของ</em>' : 'เบิกของ'}</small></span>
+        <span class="rh-i">${chips}</span>${tag}<i class="fa-solid fa-chevron-down"></i></summary>
+      <div class="rh-d"><div class="rh-grid">${r.items.map(it => `<div class="rh-l"><span>${esc(it.name)}</span>${no || cut(it) ? '<em>ไม่อนุมัติ</em>' : `<span><b>${num(it.qty)}</b> ${esc(it.unit)}</span>`}</div>`).join('')}</div>
+        <div class="rh-m"><span>${ret ? 'วันที่คืน' : 'วันที่เบิก'} ${thDate(r.txDate)}</span><span>พิจารณาเมื่อ ${esc(r.decidedAt || '-')}</span><span>เลขที่ ${esc(r.id)}</span></div>
+        ${r.note ? `<div class="rh-n">หมายเหตุ: ${esc(r.note)}</div>` : ''}${r.reason ? `<div class="rh-n">จากแอดมิน: ${esc(r.reason)}</div>` : ''}</div></details>`;
+  };
+  return list.filter(r => r.status === 'รออนุมัติ').map(card).join('') + [...days].map(([d, l]) =>
+    `<section class="rh-g"><h3 class="rh-day">${d === today ? 'วันนี้' : esc(d)}<small>${d === today ? esc(d) + ', ' : ''}${l.length} คำขอ</small></h3><div class="rh-sheet">${l.map(row).join('')}</div></section>`).join('');
 }
 async function decideReq(id, decision, force) {
   const r0 = reqData.find(x => x.id === id); if (!r0) return;
