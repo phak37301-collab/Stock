@@ -4149,7 +4149,7 @@ function openJob() {
       showConfirmButton: false,   // ซ่อนปุ่มสลับคลัง
       showCancelButton: true, confirmButtonText: 'สลับไปคลังวัสดุเข้าเล่ม', cancelButtonText: 'ปิด' })
       .then(x => { if (x.isConfirmed && Array.from($('bookSel').options).some(o => o.value === JOB_BOOK)) { $('bookSel').value = JOB_BOOK; switchBook(JOB_BOOK); } });
-  }
+  
 
 }
   }
