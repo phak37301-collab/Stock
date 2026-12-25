@@ -4145,7 +4145,7 @@ function jobBtnPaint() {
 function openJob() {
   if (!book) return;
   if (book !== JOB_BOOK) {
-    return Swal.fire({ icon: 'info', title: 'เบิกเข้าเล่มได้เฉพาะคลัง “วัสดุเข้าเล่ม”', text: 'ระบบปิดการใช้งาน',
+    return Swal.fire({ icon: 'info', title: 'ระบบปิดการใช้งาน”', text: 'เบิกเข้าเล่มได้เฉพาะคลัง “วัสดุเข้าเล่ม',
       showCancelButton: true, confirmButtonText: 'สลับไปคลังวัสดุเข้าเล่ม', cancelButtonText: 'ปิด' })
       .then(x => { if (x.isConfirmed && Array.from($('bookSel').options).some(o => o.value === JOB_BOOK)) { $('bookSel').value = JOB_BOOK; switchBook(JOB_BOOK); } });
   }
